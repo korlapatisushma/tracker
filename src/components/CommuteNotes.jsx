@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BookOpen, CheckCircle2, AlertTriangle, Code2 } from 'lucide-react';
 import { COMMUTE_STUDY_NOTES } from '../data/levelupData';
 
-export default function CommuteNotes({ awardXp }) {
-  const [activeId, setActiveId] = useState(COMMUTE_STUDY_NOTES[0].id);
+export default function CommuteNotes({ awardXp, initialNoteId }) {
+  const [activeId, setActiveId] = useState(
+    initialNoteId || COMMUTE_STUDY_NOTES[0].id
+  );
   const [readMap, setReadMap] = useState({});
+
+  useEffect(() => {
+    if (initialNoteId) setActiveId(initialNoteId);
+  }, [initialNoteId]);
 
   const activeNote =
     COMMUTE_STUDY_NOTES.find((n) => n.id === activeId) ||

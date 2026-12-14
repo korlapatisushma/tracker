@@ -26,12 +26,28 @@ function getDaysUntilJan15() {
   return Math.max(0, diff);
 }
 
+function getNoteIdForDay(dayTitle) {
+  const lower = dayTitle.toLowerCase();
+  if (lower.includes('python core')) return 'n-python';
+  if (lower.includes('vpc')) return 'n-vpc';
+  if (lower.includes('ec2') || lower.includes('iam')) return 'n-ec2-ebs';
+  if (lower.includes('lambda')) return 'n-serverless';
+  if (lower.includes('ecs') || lower.includes('ecr')) return 'n-containers';
+  if (lower.includes('bedrock')) return 'n-bedrock';
+  if (lower.includes('fastapi')) return 'n-fastapi';
+  if (lower.includes('rag') || lower.includes('hallucination') || lower.includes('embedding')) return 'n-rag';
+  if (lower.includes('docker') || lower.includes('ci/cd') || lower.includes('deploy')) return 'n-docker';
+  if (lower.includes('ml') || lower.includes('agent')) return 'n-agentic-ml';
+  return 'n-python';
+}
+
 export default function SprintRoadmap({
   roadmapCompleted,
   toggleRoadmapItem,
   completedRoadmapCount,
   totalRoadmapCount,
   roadmapPct,
+  onOpenNote,
 }) {
   const [viewMode, setViewMode] = useState('daily'); // 'daily' | 'phases'
   const [openPackId, setOpenPackId] = useState('p1-aws');
@@ -117,12 +133,12 @@ export default function SprintRoadmap({
             const checked = !!roadmapCompleted[itemKey];
             const isToday = idx === todayIdx;
             const isTomorrow = idx === todayIdx + 1;
+            const noteId = getNoteIdForDay(item.day);
 
             return (
-              <button
+              <div
                 key={itemKey}
-                onClick={() => toggleRoadmapItem(itemKey)}
-                className={`w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 cursor-pointer ${
+                className={`w-full p-4 rounded-2xl border transition flex items-start gap-3.5 ${
                   isToday
                     ? 'bg-indigo-950/40 border-indigo-500/70 shadow-lg shadow-indigo-950/40'
                     : checked
@@ -130,26 +146,42 @@ export default function SprintRoadmap({
                     : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
                 }`}
               >
-                {checked ? (
-                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
-                ) : (
-                  <Circle className="w-5 h-5 shrink-0 mt-0.5 text-slate-600" />
-                )}
+                <button
+                  onClick={() => toggleRoadmapItem(itemKey)}
+                  className="mt-0.5 shrink-0 cursor-pointer"
+                  aria-label={`Mark ${item.day} complete`}
+                >
+                  {checked ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  ) : (
+                    <Circle className="w-5 h-5 text-slate-600 hover:text-slate-400" />
+                  )}
+                </button>
 
                 <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-extrabold text-white">
-                      {item.day}
-                    </span>
-                    {isToday && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                        TODAY
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-extrabold text-white">
+                        {item.day}
                       </span>
-                    )}
-                    {isTomorrow && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        TOMORROW
-                      </span>
+                      {isToday && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                          TODAY
+                        </span>
+                      )}
+                      {isTomorrow && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          TOMORROW
+                        </span>
+                      )}
+                    </div>
+                    {onOpenNote && (
+                      <button
+                        onClick={() => onOpenNote(noteId)}
+                        className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/25 cursor-pointer"
+                      >
+                        Read Notes →
+                      </button>
                     )}
                   </div>
 
@@ -174,7 +206,7 @@ export default function SprintRoadmap({
                 <span className="text-[11px] font-bold text-slate-400 shrink-0">
                   +35 XP
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>

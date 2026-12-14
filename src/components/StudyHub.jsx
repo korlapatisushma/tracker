@@ -32,10 +32,16 @@ export default function StudyHub({
   markFlashcardReviewed,
 }) {
   const [section, setSection] = useState(initialSection);
+  const [selectedNoteId, setSelectedNoteId] = useState(null);
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
   }, [initialSection]);
+
+  const handleOpenNote = (noteId) => {
+    setSelectedNoteId(noteId);
+    setSection('notes');
+  };
 
   return (
     <div className="space-y-5">
@@ -68,10 +74,13 @@ export default function StudyHub({
           completedRoadmapCount={completedRoadmapCount}
           totalRoadmapCount={totalRoadmapCount}
           roadmapPct={roadmapPct}
+          onOpenNote={handleOpenNote}
         />
       )}
 
-      {section === 'notes' && <CommuteNotes awardXp={awardXp} />}
+      {section === 'notes' && (
+        <CommuteNotes awardXp={awardXp} initialNoteId={selectedNoteId} />
+      )}
 
       {section === 'interview' && <InterviewPrep awardXp={awardXp} />}
 

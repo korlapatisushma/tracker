@@ -93,8 +93,36 @@ export const ANTI_DOOMSCROLL_ALTERNATIVES = [
 
 export const COMMUTE_STUDY_NOTES = [
   {
+    id: 'n-python',
+    day: 'Dec 14 · Python Core',
+    title: 'Python Async, OOP & Clean Error Handling — Full Simple English Notes',
+    intro:
+      'Every Gen AI, FastAPI, and Agentic AI backend is written in Python. Before jumping into AWS and LLMs, make sure these 3 Python fundamentals are rock solid.',
+    sections: [
+      {
+        heading: '1. Sync vs. Async/Await (Why AI Backends Need Async)',
+        paragraphs: [
+          'In normal (synchronous) Python, if your function calls an LLM and waits 4 seconds for a reply, the entire server freezes and cannot serve other users until that 1 call finishes.',
+          'With async def and await, Python pauses that waiting task and immediately handles other incoming requests—allowing 1 server to handle hundreds of concurrent AI users.',
+        ],
+        code: `import asyncio
+
+async def ask_ai(prompt: str) -> str:
+    await asyncio.sleep(1)  # Simulates waiting for Bedrock/OpenAI
+    return f"Answer for: {prompt}"`,
+      },
+      {
+        heading: '2. Clean Classes (OOP) & Try/Except Error Handling',
+        paragraphs: [
+          'In production Gen AI apps, API calls fail due to timeouts or rate limits (ThrottlingException). Never let your app crash—wrap external calls in try/except and return clean errors or retry with backoff.',
+          'Use Python dataclasses or Pydantic BaseModel classes to keep your request/response data clean and predictable instead of passing messy dictionaries everywhere.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'n-vpc',
-    day: 'Day 1 · VPC & Networking',
+    day: 'Dec 15 · VPC & Networking',
     title: 'VPC, Subnets, IGW, NAT Gateway & Route Tables — Full Notes + How to Create',
     intro:
       'A VPC (Virtual Private Cloud) is your own private, isolated network inside AWS. Before launching EC2, RDS, or ECS, you need to understand how traffic enters and leaves your network.',
@@ -132,7 +160,7 @@ export const COMMUTE_STUDY_NOTES = [
   },
   {
     id: 'n-ec2-ebs',
-    day: 'Day 2 · EC2, EBS & Snapshots',
+    day: 'Dec 16–17 · EC2, EBS & IAM',
     title: 'EC2, EBS Volumes, Snapshots, AMIs & IAM — Full Notes + How to Create',
     intro:
       'EC2 is a virtual computer in the cloud. Understanding its hard drive (EBS), backups (Snapshots), templates (AMIs), and permissions (IAM Roles) is essential for every AWS interview.',
@@ -170,7 +198,7 @@ export const COMMUTE_STUDY_NOTES = [
   },
   {
     id: 'n-containers',
-    day: 'Day 3 · ECR, ECS & EKS',
+    day: 'Dec 19–20 · ECR, ECS & EKS',
     title: 'AWS Containers: ECR, ECS & EKS — Full Simple English Notes',
     intro:
       'Modern Python/FastAPI and Gen AI backends are almost always packaged in Docker containers. AWS gives you three core services to store and run those containers.',
@@ -200,7 +228,7 @@ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/fastapi-rag:latest`,
   },
   {
     id: 'n-serverless',
-    day: 'Day 4 · Lambda & API GW',
+    day: 'Dec 18 · Lambda & API GW',
     title: 'AWS Lambda & API Gateway — Full Simple English Notes',
     intro:
       'If you have background jobs (like chunking PDFs uploaded to S3) or spiky API traffic, Serverless lets you run Python code without paying for an idle server 24/7.',
@@ -225,7 +253,7 @@ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/fastapi-rag:latest`,
   },
   {
     id: 'n-bedrock',
-    day: 'Day 3–4 · Amazon Bedrock',
+    day: 'Dec 25 · Amazon Bedrock',
     title: 'Gen AI & Amazon Bedrock — Full Simple English Notes',
     intro:
       'Running large AI models yourself requires expensive GPUs. Amazon Bedrock gives you serverless API access to top models like Anthropic Claude, Meta Llama, and Amazon Nova—you pay only for the tokens you use.',
@@ -262,7 +290,7 @@ print(response["output"]["message"]["content"][0]["text"])`,
   },
   {
     id: 'n-fastapi',
-    day: 'Day 5–6 · Python & FastAPI',
+    day: 'Dec 26 · Python & FastAPI',
     title: 'FastAPI for AI Backends — Full Simple English Notes',
     intro:
       'In Gen AI jobs, Python is used for AI logic and FastAPI is used to expose that logic as a fast, production-ready REST API that a React or mobile frontend can call.',
@@ -301,7 +329,7 @@ async def chat(req: ChatRequest):
   },
   {
     id: 'n-rag',
-    day: 'Day 7–8 · RAG Pipelines',
+    day: 'Dec 28–31 · RAG Pipelines',
     title: 'RAG & Vector Search — Full Simple English Notes',
     intro:
       'Base LLMs only know what they were trained on—they know nothing about your company’s private PDFs, HR policies, or live database. RAG (Retrieval-Augmented Generation) solves this cheaply without retraining the model.',
@@ -332,7 +360,7 @@ async def chat(req: ChatRequest):
   },
   {
     id: 'n-docker',
-    day: 'Day 9–10 · Docker & Deploy',
+    day: 'Dec 19 & Jan 5 · Docker & Deploy',
     title: 'Docker & Deploying AI Apps on AWS — Full Simple English Notes',
     intro:
       'Building a Gen AI app on your laptop is step 1. Packaging it cleanly with Docker and deploying it on AWS ECS, App Runner, or Lambda is what separates you from beginners in January interviews.',
@@ -362,7 +390,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]`,
   },
   {
     id: 'n-agentic-ml',
-    day: 'Agentic AI & ML',
+    day: 'Dec 23 & Jan 1–3 · ML & Agentic AI',
     title: 'Machine Learning & Agentic AI — Full Simple English Notes',
     intro:
       'Before building AI Agents, you need core ML intuition (evaluation & overfitting) plus how Agents use tools, memory, and loops to take actions autonomously.',
