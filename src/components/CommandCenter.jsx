@@ -299,7 +299,19 @@ export default function CommandCenter({
           const todayPlan = STUDY_DAY_PLAN[dayIdx];
           const tomorrowPlan = STUDY_DAY_PLAN[(dayIdx + 1) % STUDY_DAY_PLAN.length];
           return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+            <div className="space-y-3 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-xs font-bold text-slate-300">
+                  Daily Study Topics (Dec 14 – Jan 15)
+                </span>
+                <button
+                  onClick={() => onNavigateTab('roadmap')}
+                  className="text-xs font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                >
+                  View All 33 Days (Dec 14 – Jan 15) →
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-3.5 space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
                   Today&apos;s Study Focus ({todayPlan.day})
@@ -321,6 +333,7 @@ export default function CommandCenter({
                 <p className="text-xs text-slate-300">
                   <strong>8:45 PM:</strong> {tomorrowPlan.evening}
                 </p>
+              </div>
               </div>
             </div>
           );

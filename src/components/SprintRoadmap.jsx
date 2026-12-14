@@ -10,8 +10,14 @@ import {
   ChevronUp,
   Eye,
   CalendarClock,
+  CalendarDays,
+  ListChecks,
 } from 'lucide-react';
-import { ROADMAP_PHASES, TOPIC_INTERVIEW_PACKS } from '../data/levelupData';
+import {
+  ROADMAP_PHASES,
+  TOPIC_INTERVIEW_PACKS,
+  STUDY_DAY_PLAN,
+} from '../data/levelupData';
 
 function getDaysUntilJan15() {
   const target = new Date('2027-01-15T00:00:00');
@@ -27,9 +33,17 @@ export default function SprintRoadmap({
   totalRoadmapCount,
   roadmapPct,
 }) {
+  const [viewMode, setViewMode] = useState('daily'); // 'daily' | 'phases'
   const [openPackId, setOpenPackId] = useState('p1-aws');
   const [revealedAnswers, setRevealedAnswers] = useState({});
   const daysLeft = getDaysUntilJan15();
+
+  const start = new Date('2026-12-14T00:00:00');
+  const now = new Date();
+  const todayIdx = Math.max(
+    0,
+    Math.floor((now - start) / (1000 * 60 * 60 * 24))
+  );
 
   const toggleAnswer = (key) => {
     setRevealedAnswers((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -67,10 +81,107 @@ export default function SprintRoadmap({
             style={{ width: `${roadmapPct}%` }}
           />
         </div>
+
+        {/* View Toggle: Day-by-Day vs Phase Overview */}
+        <div className="flex items-center gap-2 mt-4 bg-slate-950 p-1 rounded-xl border border-slate-800 w-fit">
+          <button
+            onClick={() => setViewMode('daily')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              viewMode === 'daily'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            Day-by-Day Plan (Dec 14 – Jan 15)
+          </button>
+          <button
+            onClick={() => setViewMode('phases')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              viewMode === 'phases'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            Phase Overview
+          </button>
+        </div>
       </div>
 
+      {/* DAY-BY-DAY PLAN (33 DAYS) */}
+      {viewMode === 'daily' && (
+        <div className="space-y-3">
+          {STUDY_DAY_PLAN.map((item, idx) => {
+            const itemKey = `day-${idx}`;
+            const checked = !!roadmapCompleted[itemKey];
+            const isToday = idx === todayIdx;
+            const isTomorrow = idx === todayIdx + 1;
+
+            return (
+              <button
+                key={itemKey}
+                onClick={() => toggleRoadmapItem(itemKey)}
+                className={`w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 cursor-pointer ${
+                  isToday
+                    ? 'bg-indigo-950/40 border-indigo-500/70 shadow-lg shadow-indigo-950/40'
+                    : checked
+                    ? 'bg-slate-900/50 border-slate-800/70 opacity-75'
+                    : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {checked ? (
+                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
+                ) : (
+                  <Circle className="w-5 h-5 shrink-0 mt-0.5 text-slate-600" />
+                )}
+
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-extrabold text-white">
+                      {item.day}
+                    </span>
+                    {isToday && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        TODAY
+                      </span>
+                    )}
+                    {isTomorrow && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        TOMORROW
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    className={`text-xs sm:text-sm ${
+                      checked ? 'line-through text-slate-500' : 'text-slate-200'
+                    }`}
+                  >
+                    <strong className="text-cyan-300">9:30 AM Commute:</strong>{' '}
+                    {item.commute}
+                  </p>
+                  <p
+                    className={`text-xs sm:text-sm ${
+                      checked ? 'line-through text-slate-500' : 'text-slate-300'
+                    }`}
+                  >
+                    <strong className="text-indigo-300">8:45 PM Build:</strong>{' '}
+                    {item.evening}
+                  </p>
+                </div>
+
+                <span className="text-[11px] font-bold text-slate-400 shrink-0">
+                  +35 XP
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Phases */}
-      <div className="space-y-6">
+      {viewMode === 'phases' && <div className="space-y-6">
         {ROADMAP_PHASES.map((phase) => {
           const phaseItems = phase.groups.flatMap((g) => g.items);
           const phaseDone = phaseItems.filter((i) => roadmapCompleted[i.id]).length;
@@ -251,7 +362,7 @@ export default function SprintRoadmap({
             </div>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }
