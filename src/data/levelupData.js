@@ -95,28 +95,62 @@ export const COMMUTE_STUDY_NOTES = [
   {
     id: 'n-python',
     day: 'Dec 14 · Python Core',
-    title: 'Python Async, OOP & Clean Error Handling — Full Simple English Notes',
+    title: 'Python Async, OOP, Type Hints & Error Handling — Clear Guide',
     intro:
-      'Every Gen AI, FastAPI, and Agentic AI backend is written in Python. Before jumping into AWS and LLMs, make sure these 3 Python fundamentals are rock solid.',
+      'Every Gen AI, FastAPI, and Agentic AI backend is written in Python. Think of this as your clean refresher on the 4 Python skills you will actually use every day on the job.',
     sections: [
       {
-        heading: '1. Sync vs. Async/Await (Why AI Backends Need Async)',
+        heading: '1. Virtual Environments (venv) & pip — Keeping Projects Clean',
         paragraphs: [
-          'In normal (synchronous) Python, if your function calls an LLM and waits 4 seconds for a reply, the entire server freezes and cannot serve other users until that 1 call finishes.',
-          'With async def and await, Python pauses that waiting task and immediately handles other incoming requests—allowing 1 server to handle hundreds of concurrent AI users.',
+          'If you install all Python libraries globally on your laptop, Project A (FastAPI 0.100) and Project B (FastAPI 0.115) will clash and break each other.',
+          'A Virtual Environment (venv) creates an isolated folder inside your project so its libraries never clash with anything else. Always create a venv and freeze your packages into requirements.txt before pushing to GitHub or Docker.',
+        ],
+        steps: [
+          'Create venv: python -m venv .venv',
+          'Activate (Windows PowerShell): .venv\\Scripts\\Activate.ps1',
+          'Install & save packages: pip install fastapi uvicorn boto3 && pip freeze > requirements.txt',
+        ],
+      },
+      {
+        heading: '2. Sync vs. Async/Await (Why AI Backends Need Async)',
+        paragraphs: [
+          'Imagine a waiter taking 1 order, standing frozen in the kitchen for 5 minutes until the food is cooked, and ignoring all other tables. That is Synchronous Python—if an LLM takes 4 seconds to reply, your server blocks every other user.',
+          'With Async Python (async def + await), the waiter drops off Order #1, immediately takes Order #2 while the kitchen cooks, and serves each table as soon as it is ready. One FastAPI server can handle hundreds of AI requests at the same time.',
         ],
         code: `import asyncio
 
 async def ask_ai(prompt: str) -> str:
-    await asyncio.sleep(1)  # Simulates waiting for Bedrock/OpenAI
+    # "await" pauses ONLY this function while waiting for Bedrock/OpenAI
+    # Other users' requests keep running smoothly!
+    await asyncio.sleep(1)
     return f"Answer for: {prompt}"`,
       },
       {
-        heading: '2. Clean Classes (OOP) & Try/Except Error Handling',
+        heading: '3. Type Hints & Classes (Writing Clean Production Code)',
         paragraphs: [
-          'In production Gen AI apps, API calls fail due to timeouts or rate limits (ThrottlingException). Never let your app crash—wrap external calls in try/except and return clean errors or retry with backoff.',
-          'Use Python dataclasses or Pydantic BaseModel classes to keep your request/response data clean and predictable instead of passing messy dictionaries everywhere.',
+          'Type hints (like name: str, top_k: int = 3) tell Python and your IDE what kind of data a function expects. FastAPI and Pydantic use these exact type hints to validate incoming JSON automatically.',
+          'A Class (OOP) groups related data and functions together—for example, a RAGClient class that holds your Bedrock client and vector DB connection in one clean place instead of scattered global variables.',
         ],
+        code: `class RAGClient:
+    def __init__(self, model_id: str):
+        self.model_id = model_id
+
+    def build_prompt(self, context: str, question: str) -> str:
+        return f"Context: {context}\\nQuestion: {question}"`,
+      },
+      {
+        heading: '4. Try / Except Error Handling (Never Crash in Production)',
+        paragraphs: [
+          'External APIs (like AWS Bedrock, S3, or databases) occasionally fail because of network blips or rate limits (ThrottlingException). If you do not catch errors, your entire API returns a 500 Internal Server Error.',
+          'Wrap risky API calls in try/except, log the exact error for debugging, and return a helpful message or retry.',
+        ],
+        code: `try:
+    result = call_bedrock(prompt)
+except Exception as err:
+    print(f"Bedrock error: {err}")
+    result = "AI service is busy, please try again in a moment."`,
+        mistake:
+          'Common interview mistake: Using bare "except: pass" which silently hides bugs. Always catch specific errors or log the exception message.',
       },
     ],
   },
