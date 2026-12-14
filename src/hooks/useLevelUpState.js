@@ -68,13 +68,15 @@ export function getLevelInfo(xp) {
   return { current, next, progressPct };
 }
 
-export function useLevelUpState() {
+export function useLevelUpState(userId = 'default') {
+  const storageKey =
+    userId === 'default' ? STORAGE_KEY : `${STORAGE_KEY}_${userId}`;
   const [dbSynced, setDbSynced] = useState(false);
   const [hydratedFromServer, setHydratedFromServer] = useState(false);
 
-  const [state, setState] = useState(() => {
+  const loadLocal = (key) => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (!raw) return getDefaultState();
       const parsed = JSON.parse(raw);
       const today = getTodayKey();
@@ -98,14 +100,22 @@ export function useLevelUpState() {
     } catch {
       return getDefaultState();
     }
-  });
+  };
 
-  // Load from FastAPI + SQLite on mount (or seed SQLite if empty)
+  const [state, setState] = useState(() => loadLocal(storageKey));
+
+  // Reload local cache when user switches
+  useEffect(() => {
+    setHydratedFromServer(false);
+    setState(loadLocal(storageKey));
+  }, [storageKey]);
+
+  // Load from FastAPI + SQLite on mount/user change
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const res = await fetch('/api/state');
+        const res = await fetch(`/api/state?user_id=${encodeURIComponent(userId)}`);
         if (!res.ok) throw new Error('API unavailable');
         const data = await res.json();
         if (!active) return;
@@ -141,7 +151,7 @@ export function useLevelUpState() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId]);
 
   // Persist to localStorage immediately + sync to FastAPI SQLite
   useEffect(() => {
@@ -153,14 +163,14 @@ export function useLevelUpState() {
       },
     };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(withTodayHistory));
+      localStorage.setItem(storageKey, JSON.stringify(withTodayHistory));
     } catch {
       // Ignore storage quota errors
     }
 
     if (!hydratedFromServer) return;
     const timer = setTimeout(() => {
-      fetch('/api/state', {
+      fetch(`/api/state?user_id=${encodeURIComponent(userId)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ state: withTodayHistory }),
@@ -170,7 +180,7 @@ export function useLevelUpState() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [state, hydratedFromServer]);
+  }, [state, hydratedFromServer, storageKey, userId]);
 
   const touchStreak = (prev) => {
     const today = getTodayKey();

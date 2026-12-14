@@ -8,6 +8,7 @@ import {
   Trophy,
   Download,
   Database,
+  LogOut,
 } from 'lucide-react';
 import { useLevelUpState } from './hooks/useLevelUpState';
 import CommandCenter from './components/CommandCenter';
@@ -15,6 +16,9 @@ import StudyHub from './components/StudyHub';
 import HealthSkinTracker from './components/HealthSkinTracker';
 import WeeklyAnalysis from './components/WeeklyAnalysis';
 import SideChatbot from './components/SideChatbot';
+import LoginPage from './components/LoginPage';
+
+const AUTH_STORAGE_KEY = 'levelup_auth_user_v1';
 
 const TABS = [
   { id: 'command', label: 'Today', icon: Zap },
@@ -23,7 +27,7 @@ const TABS = [
   { id: 'weekly', label: 'Weekly Report', icon: BarChart3 },
 ];
 
-export default function App() {
+function Dashboard({ currentUser, onLogout }) {
   const [activeTab, setActiveTab] = useState('command');
   const [studySection, setStudySection] = useState('roadmap');
 
@@ -46,7 +50,7 @@ export default function App() {
     defeatUrge,
     setDailyNote,
     awardXp,
-  } = useLevelUpState();
+  } = useLevelUpState(currentUser);
 
   const handleNavigate = (target) => {
     if (
@@ -128,6 +132,16 @@ export default function App() {
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Export</span>
+              </button>
+              <button
+                onClick={onLogout}
+                title={`Signed in as ${currentUser} — Click to sign out`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 text-xs font-medium transition cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {currentUser === 'default' ? 'Guest' : `@${currentUser}`}
+                </span>
               </button>
             </div>
           </div>
@@ -220,4 +234,38 @@ export default function App() {
       <SideChatbot />
     </div>
   );
+}
+
+export default function App() {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return localStorage.getItem(AUTH_STORAGE_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogin = (username) => {
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, username);
+    } catch {
+      // Ignore storage errors
+    }
+    setCurrentUser(username);
+  };
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setCurrentUser(null);
+  };
+
+  if (!currentUser) {
+    return <LoginPage onLogin={handleLogin} />;
+  }
+
+  return <Dashboard currentUser={currentUser} onLogout={handleLogout} />;
 }
