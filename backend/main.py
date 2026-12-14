@@ -9,7 +9,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from backend.ml_coach import generate_ml_recommendation
+try:
+    from backend.ml_coach import generate_ml_recommendation
+except ImportError:
+    from ml_coach import generate_ml_recommendation
 
 DB_PATH = (
     Path("/tmp/levelup.db")
